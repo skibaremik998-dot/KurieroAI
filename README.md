@@ -1,0 +1,2 @@
+# KurieroAI
+Moja aplikacja KurieroAI
