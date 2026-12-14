@@ -3,58 +3,176 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#101820">
 <title>Kuriero AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;padding:22px}
-h1{color:#39d98a}
-.card{background:#1d2935;padding:18px;border-radius:16px;margin:15px 0}
-input,button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;font-size:17px}
-input{background:#fff;color:#111}
-button{background:#39d98a;color:#101820;font-weight:bold}
-.result{font-size:22px;font-weight:bold;color:#39d98a}
-small{color:#bdc8d2}
+body{margin:0;padding:20px;background:#101820;color:#fff;font-family:Arial,sans-serif}
+h1{color:#39d98a;margin-bottom:4px}
+.sub{color:#9eabb8;font-size:13px}
+.card{background:#1d2935;padding:17px;border-radius:16px;margin:17px 0}
+h3{margin-top:0}
+label{display:block;margin-top:13px;color:#c5d0da;font-size:14px}
+input,select{width:100%;padding:14px;margin-top:7px;border:0;border-radius:10px;font-size:16px;background:#fff;color:#111}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:11px;background:#39d98a;color:#101820;font-weight:bold;font-size:16px}
+.secondary{background:#334352;color:white}
+.danger{background:#9e3030;color:white}
+.result{text-align:center;padding:20px;border-radius:13px;margin-top:15px;background:#111b24}
+.status{font-size:23px;font-weight:bold}
+.green{color:#39d98a}
+.orange{color:#f5a623}
+.red{color:#ff5252}
+.big{font-size:29px;font-weight:bold;margin:10px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #354453}
+.history-item{background:#111b24;padding:12px;border-radius:10px;margin-top:9px}
+small{color:#aab7c4}
 </style>
 </head>
 <body>
-<h1>Kuriero AI</h1>
-<small>Twój asystent dostawcy</small>
+
+<h1>🚗 Kuriero AI</h1>
+<div class="sub">Twój inteligentny asystent dostawcy</div>
 
 <div class="card">
-<h3>Analiza kursu</h3>
-<label>Wynagrodzenie (zł)</label>
-<input id="pay" type="number" placeholder="np. 32.90">
+<h3>📦 Analiza kursu</h3>
+
+<label>Aplikacja</label>
+<select id="app">
+<option>Uber Eats</option>
+<option>Glovo</option>
+</select>
+
+<label>Wynagrodzenie za kurs (zł)</label>
+<input id="pay" type="number" step="0.01" placeholder="np. 32.90">
+
 <label>Dystans (km)</label>
-<input id="km" type="number" placeholder="np. 11.1">
-<label>Czas (minuty)</label>
+<input id="km" type="number" step="0.1" placeholder="np. 11.1">
+
+<label>Czas kursu (minuty)</label>
 <input id="time" type="number" placeholder="np. 33">
-<button onclick="calculate()">Sprawdź opłacalność</button>
+
+<button onclick="calculate()">SPRAWDŹ OPŁACALNOŚĆ</button>
+
+<div id="result" class="result">
+<small>Wpisz dane i sprawdź kurs</small>
+</div>
 </div>
 
 <div class="card">
-<h3>Wynik</h3>
-<div id="result">Wpisz dane kursu</div>
+<h3>⚙️ Ustawienia samochodu</h3>
+
+<label>Spalanie (l/100 km)</label>
+<input id="consumption" type="number" value="8" step="0.1">
+
+<label>Cena paliwa (zł/l)</label>
+<input id="price" type="number" value="6.50" step="0.01">
+
+<label>Cel zarobku (zł/h)</label>
+<input id="target" type="number" value="40">
+
+<button class="secondary" onclick="saveSettings()">ZAPISZ USTAWIENIA</button>
+</div>
+
+<div class="card">
+<h3>📊 Historia kursów</h3>
+<div id="history"><small>Brak zapisanych kursów</small></div>
+<button class="danger" onclick="clearHistory()">WYCZYŚĆ HISTORIĘ</button>
 </div>
 
 <script>
+const $ = id => document.getElementById(id);
+
+let history = JSON.parse(localStorage.getItem('kurieroHistory') || '[]');
+
+function loadSettings(){
+ const s=JSON.parse(localStorage.getItem('kurieroSettings') || '{}');
+ if(s.consumption) $('consumption').value=s.consumption;
+ if(s.price) $('price').value=s.price;
+ if(s.target) $('target').value=s.target;
+}
+
+function saveSettings(){
+ const s={
+  consumption:Number($('consumption').value),
+  price:Number($('price').value),
+  target:Number($('target').value)
+ };
+ if(s.consumption<=0 || s.price<=0 || s.target<=0){
+  alert('Wpisz prawidłowe ustawienia.');
+  return;
+ }
+ localStorage.setItem('kurieroSettings',JSON.stringify(s));
+ alert('Ustawienia zapisane!');
+}
+
 function calculate(){
-const pay=Number(document.getElementById('pay').value);
-const km=Number(document.getElementById('km').value);
-const time=Number(document.getElementById('time').value);
-if(pay<=0||km<=0||time<=0){
-document.getElementById('result').innerText='Uzupełnij wszystkie pola.';
-return;
+ const pay=Number($('pay').value);
+ const km=Number($('km').value);
+ const time=Number($('time').value);
+ const consumption=Number($('consumption').value);
+ const price=Number($('price').value);
+ const target=Number($('target').value);
+
+ if(pay<=0 || km<=0 || time<=0 || consumption<=0 || price<=0 || target<=0){
+  $('result').innerHTML='<span class="red">Uzupełnij prawidłowo wszystkie pola.</span>';
+  return;
+ }
+
+ const fuel=km*consumption/100*price;
+ const profit=pay-fuel;
+ const hourly=profit/(time/60);
+
+ let status,cls;
+ if(hourly>=target){status='OPŁACA SIĘ';cls='green'}
+ else if(hourly>=target*0.75){status='NA GRANICY';cls='orange'}
+ else{status='NIE OPŁACA SIĘ';cls='red'}
+
+ $('result').innerHTML=`
+ <div class="status ${cls}">${status}</div>
+ <div class="big">${profit.toFixed(2)} zł</div>
+ <small>Po odliczeniu paliwa</small>
+ <div class="row"><span>Stawka godzinowa</span><b>${hourly.toFixed(2)} zł/h</b></div>
+ <div class="row"><span>Wynagrodzenie</span><b>${pay.toFixed(2)} zł</b></div>
+ <div class="row"><span>Koszt paliwa</span><b>${fuel.toFixed(2)} zł</b></div>
+ <div class="row"><span>Dystans</span><b>${km.toFixed(1)} km</b></div>
+ <div class="row"><span>Czas</span><b>${time} min</b></div>
+ `;
+
+ history.unshift({
+  app:$('app').value,
+  pay,km,time,fuel,profit,hourly,status,
+  date:new Date().toLocaleString('pl-PL')
+ });
+ history=history.slice(0,50);
+ localStorage.setItem('kurieroHistory',JSON.stringify(history));
+ renderHistory();
 }
-const fuel=km*8/100*6.50;
-const profit=pay-fuel;
-const hourly=profit/(time/60);
-document.getElementById('result').innerHTML=
-`Zostaje po paliwie: <span class="result">${profit.toFixed(2)} zł</span><br>
-Koszt paliwa: ${fuel.toFixed(2)} zł<br>
-Na godzinę po paliwie: ${hourly.toFixed(2)} zł`;
+
+function renderHistory(){
+ if(!history.length){
+  $('history').innerHTML='<small>Brak zapisanych kursów</small>';
+  return;
+ }
+ $('history').innerHTML=history.map(h=>`
+ <div class="history-item">
+ <b>${h.app}</b> · ${h.date}
+ <div class="${h.status==='OPŁACA SIĘ'?'green':h.status==='NA GRANICY'?'orange':'red'}"><b>${h.status}</b></div>
+ ${Number(h.profit).toFixed(2)} zł po paliwie · ${Number(h.hourly).toFixed(2)} zł/h
+ </div>
+ `).join('');
 }
+
+function clearHistory(){
+ if(confirm('Czy na pewno usunąć historię?')){
+  history=[];
+  localStorage.removeItem('kurieroHistory');
+  renderHistory();
+ }
+}
+
+loadSettings();
+renderHistory();
 </script>
 </body>
 </html>
