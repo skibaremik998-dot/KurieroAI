@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+<title>Kuriero AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;padding:22px}
+h1{color:#39d98a}
+.card{background:#1d2935;padding:18px;border-radius:16px;margin:15px 0}
+input,button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;font-size:17px}
+input{background:#fff;color:#111}
+button{background:#39d98a;color:#101820;font-weight:bold}
+.result{font-size:22px;font-weight:bold;color:#39d98a}
+small{color:#bdc8d2}
+</style>
+</head>
+<body>
+<h1>Kuriero AI</h1>
+<small>Twój asystent dostawcy</small>
+
+<div class="card">
+<h3>Analiza kursu</h3>
+<label>Wynagrodzenie (zł)</label>
+<input id="pay" type="number" placeholder="np. 32.90">
+<label>Dystans (km)</label>
+<input id="km" type="number" placeholder="np. 11.1">
+<label>Czas (minuty)</label>
+<input id="time" type="number" placeholder="np. 33">
+<button onclick="calculate()">Sprawdź opłacalność</button>
+</div>
+
+<div class="card">
+<h3>Wynik</h3>
+<div id="result">Wpisz dane kursu</div>
+</div>
+
+<script>
+function calculate(){
+const pay=Number(document.getElementById('pay').value);
+const km=Number(document.getElementById('km').value);
+const time=Number(document.getElementById('time').value);
+if(pay<=0||km<=0||time<=0){
+document.getElementById('result').innerText='Uzupełnij wszystkie pola.';
+return;
+}
+const fuel=km*8/100*6.50;
+const profit=pay-fuel;
+const hourly=profit/(time/60);
+document.getElementById('result').innerHTML=
+`Zostaje po paliwie: <span class="result">${profit.toFixed(2)} zł</span><br>
+Koszt paliwa: ${fuel.toFixed(2)} zł<br>
+Na godzinę po paliwie: ${hourly.toFixed(2)} zł`;
+}
+</script>
+</body>
+</html>
