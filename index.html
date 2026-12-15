@@ -1,12 +1,11 @@
 
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101114">
-<title>Kuriero AI</title>
+<title>Kuriero AI 3.0</title>
 
 <style>
 *{box-sizing:border-box}
@@ -14,16 +13,14 @@ body{
  margin:0;padding:16px;background:#101114;color:#f5f5f5;
  font-family:Arial,sans-serif
 }
-main{max-width:520px;margin:auto}
+main{max-width:540px;margin:auto}
 h1{color:#65e69a;margin-bottom:4px}
-h2,h3{margin-top:0}
+h3{margin-top:5px}
 .sub{color:#aaa;margin-top:0}
 .card{
  background:#1c1e23;padding:16px;border-radius:15px;margin:14px 0
 }
-label{
- display:block;color:#bbb;font-size:13px;margin:12px 0 5px
-}
+label{display:block;color:#bbb;font-size:13px;margin:12px 0 5px}
 input,select{
  width:100%;padding:12px;border:1px solid #444;
  border-radius:9px;background:#292c33;color:white;font-size:16px
@@ -33,18 +30,22 @@ button{
  background:#65e69a;color:#101114;font-weight:bold;
  font-size:16px;margin-top:15px;cursor:pointer
 }
-button.secondary{background:#393c43;color:white}
-.result{font-size:30px;font-weight:bold;color:#65e69a;margin:8px 0}
+.secondary{background:#393c43;color:white}
 .line{
  display:flex;justify-content:space-between;gap:12px;
- margin:10px 0;font-size:14px
+ margin:11px 0;font-size:14px
 }
 .line span:last-child{text-align:right;font-weight:bold}
+.price-box{
+ background:#263a30;padding:17px;border-radius:12px;margin:12px 0
+}
+.price-label{font-size:13px;color:#b9d8c6}
+.price{font-size:36px;font-weight:bold;color:#65e69a;margin-top:5px}
+.result{font-size:27px;font-weight:bold;margin:8px 0}
 .small{font-size:12px;color:#aaa;line-height:1.5}
 .good{color:#65e69a}
 .mid{color:#ffd166}
 .bad{color:#ff7373}
-hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 .check{display:flex;align-items:center;gap:9px;margin-top:13px}
 .check input{width:auto}
 .check label{margin:0}
@@ -53,14 +54,36 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
  overflow:hidden;margin:12px 0
 }
 .scorefill{height:100%;width:0%;background:#65e69a;transition:width .3s}
+hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 .history-item{
- border-top:1px solid #393c43;padding:12px 0;font-size:13px
+ border-top:1px solid #393c43;padding:12px 0;
+ font-size:13px;line-height:1.6
 }
-.pill{
- display:inline-block;padding:5px 9px;border-radius:20px;
- background:#30343b;font-size:12px
+.calendar-head{
+ display:flex;align-items:center;justify-content:space-between;gap:8px
 }
-.hidden{display:none}
+.calendar-head button{width:auto;margin:0;padding:9px 14px}
+.calendar-grid{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:5px;margin-top:12px
+}
+.calendar-cell{
+ background:#292c33;border-radius:8px;min-height:62px;
+ padding:6px 2px;text-align:center;font-size:12px;
+ cursor:pointer;overflow:hidden
+}
+.calendar-cell b{display:block;margin-bottom:5px}
+.calendar-cell small{font-size:10px;color:#65e69a}
+.calendar-cell.empty{background:transparent;cursor:default}
+.calendar-cell.best{border:2px solid #65e69a}
+.calendar-cell.worst{border:2px solid #ff7373}
+.calendar-cell.selected{background:#46564b}
+.calendar-summary{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px
+}
+.calendar-stat{background:#292c33;padding:12px;border-radius:9px}
+.calendar-stat small{color:#aaa;display:block;margin-bottom:6px}
+.calendar-stat b{font-size:16px}
 </style>
 </head>
 
@@ -68,7 +91,7 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <main>
 
 <h1>Kuriero AI</h1>
-<p class="sub">Twój inteligentny asystent kuriera</p>
+<p class="sub">Inteligentny asystent kuriera · Wersja 3.0</p>
 
 <section class="card">
 <h3>Nowy kurs</h3>
@@ -79,97 +102,52 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <option>Glovo</option>
 </select>
 
-<label>Kwota brutto z rozliczenia partnera (zł)</label>
+<label>Cena kursu z aplikacji (zł)</label>
 <input id="pay" type="number" min="0" step="0.01" placeholder="np. 25">
 
 <label>Dystans całego kursu (km)</label>
 <input id="km" type="number" min="0" step="0.1" placeholder="np. 7">
 
-<label>Czas kursu (minuty)</label>
+<label>Przewidywany czas kursu (minuty)</label>
 <input id="minutes" type="number" min="1" step="1" placeholder="np. 25">
 
 <button onclick="calculate()">ANALIZUJ KURS</button>
-
-<p class="small">
-Wpisz kwotę brutto przypisaną do Twojego rozliczenia z partnerem,
-nie wartość koszyka klienta. Jeśli aplikacja pokazuje kwotę już po
-potrąceniach, wynik podatkowy może być inny.
-</p>
+<p class="small">Wpisz kwotę wyświetloną w ofercie. Dystans powinien obejmować cały przejazd związany z kursem.</p>
 </section>
 
 <section class="card">
-<h3>Ocena opłacalności</h3>
+<h3>Wynik analizy</h3>
 
-<div id="status">Wprowadź dane kursu.</div>
-
-<div class="result" id="score">—/100</div>
-<div class="scorebar">
-<div class="scorefill" id="scoreFill"></div>
+<div class="price-box">
+<div class="price-label">CENA OSTATECZNA KURSU</div>
+<div class="price" id="finalPrice">— zł</div>
 </div>
 
+<h3>Ocena AI</h3>
+<div class="result" id="score">—/100</div>
+<div class="scorebar"><div class="scorefill" id="scoreFill"></div></div>
 <b id="scoreLabel">Czekam na dane kursu</b>
 <p class="small" id="scoreReason"></p>
 
 <hr>
 
-<div class="line">
-<span>Wypłata po ZUS i PIT</span>
-<span id="netPay">—</span>
-</div>
-
-<div class="line">
-<span>Koszt paliwa</span>
-<span id="fuelCost">—</span>
-</div>
-
-<div class="line">
-<span>Zostaje po paliwie</span>
-<span id="afterFuel">—</span>
-</div>
-
-<div class="line">
-<span>Zarobek na godzinę</span>
-<span id="hourly">—</span>
-</div>
-
-<div class="line">
-<span>Zarobek na kilometr</span>
-<span id="perKm">—</span>
-</div>
+<div class="line"><span>Status kursu</span><span id="status">—</span></div>
+<div class="line"><span>Szacowana wypłata po ZUS i PIT</span><span id="netPay">—</span></div>
+<div class="line"><span>Koszt paliwa</span><span id="fuelCost">—</span></div>
+<div class="line"><span>Zostaje po kosztach</span><span id="afterFuel">—</span></div>
+<div class="line"><span>Zarobek na godzinę</span><span id="hourly">—</span></div>
+<div class="line"><span>Zarobek na kilometr</span><span id="perKm">—</span></div>
 
 <hr>
 
-<h3>Rozliczenie</h3>
+<h3>Szacunkowe rozliczenie</h3>
+<div class="line"><span>Składka emerytalna</span><span id="pension">—</span></div>
+<div class="line"><span>Składka rentowa</span><span id="disability">—</span></div>
+<div class="line"><span>Składka chorobowa</span><span id="sicknessResult">—</span></div>
+<div class="line"><span>Składka zdrowotna</span><span id="health">—</span></div>
+<div class="line"><span>PIT</span><span id="pit">—</span></div>
 
-<div class="line">
-<span>Składka emerytalna</span>
-<span id="pension">—</span>
-</div>
-
-<div class="line">
-<span>Składka rentowa</span>
-<span id="disability">—</span>
-</div>
-
-<div class="line">
-<span>Składka chorobowa</span>
-<span id="sicknessResult">—</span>
-</div>
-
-<div class="line">
-<span>Składka zdrowotna</span>
-<span id="health">—</span>
-</div>
-
-<div class="line">
-<span>Szacowany PIT</span>
-<span id="pit">—</span>
-</div>
-
-<p class="small">
-Wyniki są szacunkowe. Rzeczywiste potrącenia zależą od Twojej umowy,
-innych tytułów do ubezpieczeń i rozliczenia partnera.
-</p>
+<p class="small">Wyniki podatkowe są orientacyjne. Rzeczywiste potrącenia zależą od warunków umowy i rozliczenia partnera.</p>
 </section>
 
 <section class="card">
@@ -178,14 +156,14 @@ innych tytułów do ubezpieczeń i rozliczenia partnera.
 <label>Spalanie (l/100 km)</label>
 <input id="consumption" type="number" value="8" min="0" step="0.1">
 
-<label>Cena benzyny (zł/l)</label>
+<label>Cena paliwa (zł/l)</label>
 <input id="fuelPrice" type="number" value="6.50" min="0" step="0.01">
 
 <label>Docelowy zarobek na godzinę (zł)</label>
-<input id="target" type="number" value="40" min="1" step="1">
+<input id="target" type="number" value="40" min="1">
 
-<label>Docelowy zarobek po paliwie na kilometr (zł)</label>
-<input id="targetKm" type="number" value="3" min="0.1" step="0.1">
+<label>Docelowy zarobek na kilometr (zł)</label>
+<input id="targetKm" type="number" value="3" min="0.1">
 </section>
 
 <section class="card">
@@ -197,17 +175,49 @@ innych tytułów do ubezpieczeń i rozliczenia partnera.
 </div>
 
 <label>Przychód objęty ulgą uzyskany wcześniej w tym roku (zł)</label>
-<input id="yearIncome" type="number" value="0" min="0" step="0.01">
+<input id="yearIncome" type="number" value="0" min="0">
 
 <div class="check">
 <input id="sick" type="checkbox">
-<label for="sick">Opłacam dobrowolną składkę chorobową</label>
+<label for="sick">Dobrowolna składka chorobowa</label>
 </div>
 
-<p class="small">
-Ulga dla młodych dotyczy kwalifikujących się przychodów i ma limit
-85 528 zł rocznie. Nie zwalnia ze składek ZUS.
-</p>
+<p class="small">Ulga dla młodych ma roczny limit 85 528 zł dla kwalifikujących się przychodów. Nie oznacza automatycznego zwolnienia ze składek ZUS.</p>
+</section>
+
+<section class="card">
+<h3>Kalendarz zarobków</h3>
+
+<div class="calendar-head">
+<button class="secondary" onclick="changeMonth(-1)">‹</button>
+<b id="calendarMonth">—</b>
+<button class="secondary" onclick="changeMonth(1)">›</button>
+</div>
+
+<div class="calendar-summary">
+<div class="calendar-stat">
+<small>Zarobek w miesiącu</small>
+<b id="monthTotal">0,00 zł</b>
+</div>
+<div class="calendar-stat">
+<small>Najlepszy dzień</small>
+<b id="bestDay">—</b>
+</div>
+<div class="calendar-stat">
+<small>Najsłabszy dzień</small>
+<b id="worstDay">—</b>
+</div>
+<div class="calendar-stat">
+<small>Dni z kursami</small>
+<b id="workDays">0</b>
+</div>
+</div>
+
+<div class="calendar-grid" id="calendarGrid"></div>
+
+<hr>
+<h3 id="selectedDate">Wybierz dzień</h3>
+<div id="dayDetails">Kliknij dzień w kalendarzu, aby zobaczyć zarobki.</div>
 </section>
 
 <section class="card">
@@ -216,161 +226,108 @@ Ulga dla młodych dotyczy kwalifikujących się przychodów i ma limit
 <button class="secondary" onclick="clearHistory()">WYCZYŚĆ HISTORIĘ</button>
 </section>
 
-<p class="small" style="text-align:center">
-Kuriero AI · Wersja 2.0
-</p>
+<p class="small" style="text-align:center">Kuriero AI 3.0</p>
 
 </main>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toFixed(2).replace(".",",")+" zł";
 
-const money = n =>
- Number(n).toFixed(2).replace(".",",") + " zł";
-
-let history = [];
-
+let history=[];
 try{
- history = JSON.parse(localStorage.getItem("kurieroHistory") || "[]");
- if(!Array.isArray(history)) history=[];
-}catch(e){
- history=[];
-}
+ history=JSON.parse(localStorage.getItem("kurieroHistory")||"[]");
+ if(!Array.isArray(history))history=[];
+}catch(e){history=[];}
 
 function calculate(){
 
- const gross = Number($("pay").value);
- const km = Number($("km").value);
- const minutes = Number($("minutes").value);
+ const gross=Number($("pay").value);
+ const km=Number($("km").value);
+ const minutes=Number($("minutes").value);
+ const consumption=Number($("consumption").value);
+ const fuelPrice=Number($("fuelPrice").value);
+ const target=Number($("target").value);
+ const targetKm=Number($("targetKm").value);
+ const previousIncome=Number($("yearIncome").value);
+ const sick=$("sick").checked;
+ const youngRelief=$("youngRelief").checked;
 
- const consumption = Number($("consumption").value);
- const fuelPrice = Number($("fuelPrice").value);
- const target = Number($("target").value);
- const targetKm = Number($("targetKm").value);
-
- const sick = $("sick").checked;
- const youngRelief = $("youngRelief").checked;
- const previousIncome = Number($("yearIncome").value);
-
- if(
-  !Number.isFinite(gross) || gross<=0 ||
-  !Number.isFinite(km) || km<0 ||
-  !Number.isFinite(minutes) || minutes<=0 ||
-  !Number.isFinite(consumption) || consumption<0 ||
-  !Number.isFinite(fuelPrice) || fuelPrice<0 ||
-  !Number.isFinite(target) || target<=0 ||
-  !Number.isFinite(targetKm) || targetKm<=0 ||
-  !Number.isFinite(previousIncome) || previousIncome<0
- ){
+ const values=[gross,km,minutes,consumption,fuelPrice,target,targetKm,previousIncome];
+ if(values.some(v=>!Number.isFinite(v))||
+ gross<=0||km<0||minutes<=0||consumption<0||
+ fuelPrice<0||target<=0||targetKm<=0||previousIncome<0){
   alert("Sprawdź poprawność wpisanych danych.");
   return;
  }
 
- // SKŁADKI ZUS
- const pension = gross*0.0976;
- const disability = gross*0.015;
- const sickness = sick ? gross*0.0245 : 0;
+ // Uproszczone składki społeczne
+ const pension=gross*0.0976;
+ const disability=gross*0.015;
+ const sickness=sick?gross*0.0245:0;
+ const social=pension+disability+sickness;
 
- const social = pension+disability+sickness;
+ const health=Math.max(0,gross-social)*0.09;
 
- // SKŁADKA ZDROWOTNA
- const healthBase = Math.max(0,gross-social);
- const health = healthBase*0.09;
-
- // ULGА DLA MŁODYCH
- const annualLimit = 85528;
-
- let taxableGross = gross;
-
+ // Uproszczona ulga dla młodych i PIT
+ let taxableGross=gross;
  if(youngRelief){
-  const remainingLimit = Math.max(0,annualLimit-previousIncome);
-  taxableGross = Math.max(0,gross-remainingLimit);
+  const remaining=Math.max(0,85528-previousIncome);
+  taxableGross=Math.max(0,gross-remaining);
  }
 
- // Uproszczony PIT dla części przychodu nieobjętej ulgą.
- // Zakładane 20% kosztów uzyskania przychodu.
- const taxableShare = gross>0 ? taxableGross/gross : 0;
- const taxableSocial = social*taxableShare;
- const taxBase = Math.max(0,taxableGross-taxableSocial)*0.80;
- const pit = taxBase*0.12;
+ const taxableShare=gross>0?taxableGross/gross:0;
+ const taxableSocial=social*taxableShare;
+ const taxBase=Math.max(0,taxableGross-taxableSocial)*0.80;
+ const pit=taxBase*0.12;
 
- // WYPŁATA
- const netPay = gross-social-health-pit;
+ const netPay=gross-social-health-pit;
+ const fuel=km*consumption/100*fuelPrice;
+ const afterFuel=netPay-fuel;
+ const hourly=afterFuel/(minutes/60);
+ const perKm=km>0?afterFuel/km:0;
 
- // PALIWO
- const fuel = km*consumption/100*fuelPrice;
- const afterFuel = netPay-fuel;
+ // Ocena kursu
+ const hourlyPoints=Math.min(50,Math.max(0,hourly/target*50));
+ const kmPoints=Math.min(25,Math.max(0,perKm/targetKm*25));
+ const timePoints=Math.min(25,Math.max(0,(60-minutes)/45*25));
+ const score=Math.round(hourlyPoints+kmPoints+timePoints);
 
- const hours = minutes/60;
- const hourly = afterFuel/hours;
- const perKm = km>0 ? afterFuel/km : 0;
-
- // OCENA 0–100
- const hourlyPoints =
-  Math.min(50,Math.max(0,hourly/target*50));
-
- const kmPoints =
-  Math.min(25,Math.max(0,perKm/targetKm*25));
-
- // Dodatkowe punkty za krótszy czas realizacji
- const timePoints =
-  Math.min(25,Math.max(0,(60-minutes)/45*25));
-
- const score = Math.round(
-  hourlyPoints+kmPoints+timePoints
- );
-
- let scoreLabel="";
- let scoreColor="";
- let scoreReason="";
-
- if(score>=85){
-  scoreLabel="ŚWIETNY KURS";
-  scoreColor="good";
-  scoreReason="Bardzo dobra opłacalność względem czasu i dystansu.";
- }else if(score>=70){
-  scoreLabel="DOBRY KURS";
-  scoreColor="good";
-  scoreReason="Kurs wygląda korzystnie.";
- }else if(score>=50){
-  scoreLabel="ŚREDNI KURS";
-  scoreColor="mid";
-  scoreReason="Sprawdź czas oczekiwania i miejsce zakończenia dostawy.";
- }else{
-  scoreLabel="SŁABY KURS";
-  scoreColor="bad";
-  scoreReason="Niski zarobek względem czasu lub dystansu.";
- }
-
+ let label,color,reason;
  if(afterFuel<0){
-  scoreLabel="NIEOPŁACALNY KURS";
-  scoreColor="bad";
-  scoreReason="Koszty przewyższają szacowaną wypłatę po potrąceniach.";
- }
-
- // STATUS
- let status="";
- let statusColor="";
-
- if(hourly>=target){
-  status="OPŁACA SIĘ";
-  statusColor="good";
- }else if(hourly>=target*0.75){
-  status="NA GRANICY";
-  statusColor="mid";
+  label="NIEOPŁACALNY KURS";color="bad";
+  reason="Szacowane koszty przewyższają wypłatę.";
+ }else if(score>=85){
+  label="ŚWIETNY KURS";color="good";
+  reason="Bardzo dobra opłacalność względem czasu i dystansu.";
+ }else if(score>=70){
+  label="DOBRY KURS";color="good";
+  reason="Kurs wygląda korzystnie.";
+ }else if(score>=50){
+  label="ŚREDNI KURS";color="mid";
+  reason="Sprawdź czas oczekiwania i miejsce zakończenia dostawy.";
  }else{
-  status="NIE OPŁACA SIĘ";
-  statusColor="bad";
+  label="SŁABY KURS";color="bad";
+  reason="Niski zarobek względem czasu lub dystansu.";
  }
 
- $("status").innerHTML=
-  '<b class="'+statusColor+'">'+status+'</b>';
+ let status,statusColor;
+ if(hourly>=target){
+  status="OPŁACA SIĘ";statusColor="good";
+ }else if(hourly>=target*0.75){
+  status="NA GRANICY";statusColor="mid";
+ }else{
+  status="NIE OPŁACA SIĘ";statusColor="bad";
+ }
 
+ $("finalPrice").textContent=money(gross);
  $("score").textContent=score+"/100";
  $("scoreFill").style.width=score+"%";
- $("scoreLabel").className=scoreColor;
- $("scoreLabel").textContent=scoreLabel;
- $("scoreReason").textContent=scoreReason;
+ $("scoreLabel").textContent=label;
+ $("scoreLabel").className=color;
+ $("scoreReason").textContent=reason;
+ $("status").textContent=status;
+ $("status").className=statusColor;
 
  $("netPay").textContent=money(netPay);
  $("fuelCost").textContent=money(fuel);
@@ -384,34 +341,40 @@ function calculate(){
  $("health").textContent=money(health);
  $("pit").textContent=money(pit);
 
- // HISTORIA
+ const now=new Date();
+ const dayKey=[
+  now.getFullYear(),
+  String(now.getMonth()+1).padStart(2,"0"),
+  String(now.getDate()).padStart(2,"0")
+ ].join("-");
+
  const item={
+  id:Date.now()+"-"+Math.random().toString(36).slice(2),
   platform:$("platform").value,
-  gross:gross,
-  km:km,
-  minutes:minutes,
-  netPay:netPay,
-  fuel:fuel,
-  afterFuel:afterFuel,
-  hourly:hourly,
-  score:score,
-  status:status,
-  date:new Date().toLocaleString("pl-PL")
+  gross,km,minutes,netPay,fuel,afterFuel,hourly,score,status,
+  dayKey,
+  date:now.toLocaleString("pl-PL")
  };
 
  history.unshift(item);
  history=history.slice(0,50);
-
- localStorage.setItem(
-  "kurieroHistory",
-  JSON.stringify(history)
- );
-
+ saveHistory();
  showHistory();
+
+ calendarDate=new Date(now.getFullYear(),now.getMonth(),1);
+ selectedDay=dayKey;
+ renderCalendar();
+}
+
+function saveHistory(){
+ try{
+  localStorage.setItem("kurieroHistory",JSON.stringify(history));
+ }catch(e){
+  alert("Nie udało się zapisać historii. Sprawdź wolne miejsce w telefonie.");
+ }
 }
 
 function showHistory(){
-
  const container=$("history");
  container.innerHTML="";
 
@@ -421,7 +384,6 @@ function showHistory(){
  }
 
  history.forEach(item=>{
-
   const div=document.createElement("div");
   div.className="history-item";
 
@@ -430,12 +392,13 @@ function showHistory(){
 
   const details=document.createElement("div");
   details.textContent=
-   item.km+" km · "+item.minutes+" min · Ocena "+item.score+"/100";
+   "Cena kursu: "+money(item.gross)+
+   " · "+item.km+" km · "+item.minutes+" min";
 
   const result=document.createElement("div");
   result.textContent=
-   "Po paliwie: "+money(item.afterFuel)+
-   " · "+money(item.hourly)+"/h";
+   "Po kosztach: "+money(item.afterFuel)+
+   " · "+money(item.hourly)+"/h · Ocena "+item.score+"/100";
 
   div.append(title,details,result);
   container.appendChild(div);
@@ -443,16 +406,146 @@ function showHistory(){
 }
 
 function clearHistory(){
-
- if(confirm("Czy na pewno usunąć całą historię?")){
+ if(confirm("Czy na pewno usunąć całą historię kursów?")){
   history=[];
-  localStorage.removeItem("kurieroHistory");
+  saveHistory();
   showHistory();
+  renderCalendar();
+  $("selectedDate").textContent="Wybierz dzień";
+  $("dayDetails").textContent="Brak zapisanych kursów.";
+ }
+}
+
+let calendarDate=new Date();
+let selectedDay=null;
+
+function changeMonth(direction){
+ calendarDate.setMonth(calendarDate.getMonth()+direction);
+ selectedDay=null;
+ renderCalendar();
+ $("selectedDate").textContent="Wybierz dzień";
+ $("dayDetails").textContent="Kliknij dzień w kalendarzu.";
+}
+
+function renderCalendar(){
+
+ const year=calendarDate.getFullYear();
+ const month=calendarDate.getMonth();
+
+ $("calendarMonth").textContent=
+  new Date(year,month,1).toLocaleDateString("pl-PL",{
+   month:"long",year:"numeric"
+  });
+
+ const prefix=year+"-"+String(month+1).padStart(2,"0");
+ const days={};
+
+ history.forEach(item=>{
+  if(!item.dayKey||!item.dayKey.startsWith(prefix))return;
+  days[item.dayKey]=(days[item.dayKey]||0)+Number(item.afterFuel);
+ });
+
+ const entries=Object.entries(days);
+ const total=entries.reduce((sum,item)=>sum+item[1],0);
+ const sorted=entries.slice().sort((a,b)=>b[1]-a[1]);
+
+ $("monthTotal").textContent=money(total);
+ $("workDays").textContent=entries.length;
+
+ $("bestDay").textContent=sorted.length?
+  sorted[0][0].slice(8)+". · "+money(sorted[0][1]):"—";
+
+ $("worstDay").textContent=sorted.length?
+  sorted[sorted.length-1][0].slice(8)+". · "+money(sorted[sorted.length-1][1]):"—";
+
+ const grid=$("calendarGrid");
+ grid.innerHTML="";
+
+ ["Pn","Wt","Śr","Cz","Pt","Sb","Nd"].forEach(name=>{
+  const el=document.createElement("div");
+  el.textContent=name;
+  el.style.textAlign="center";
+  el.style.color="#aaa";
+  grid.appendChild(el);
+ });
+
+ const firstDay=(new Date(year,month,1).getDay()+6)%7;
+ const numberOfDays=new Date(year,month+1,0).getDate();
+
+ for(let i=0;i<firstDay;i++){
+  const empty=document.createElement("div");
+  empty.className="calendar-cell empty";
+  grid.appendChild(empty);
+ }
+
+ for(let day=1;day<=numberOfDays;day++){
+
+  const key=prefix+"-"+String(day).padStart(2,"0");
+  const amount=days[key];
+
+  const cell=document.createElement("div");
+  cell.className="calendar-cell";
+
+  if(sorted.length&&sorted[0][0]===key)cell.classList.add("best");
+  if(sorted.length&&sorted[sorted.length-1][0]===key)cell.classList.add("worst");
+  if(selectedDay===key)cell.classList.add("selected");
+
+  const number=document.createElement("b");
+  number.textContent=day;
+  cell.appendChild(number);
+
+  if(amount!==undefined){
+   const value=document.createElement("small");
+   value.textContent=amount.toFixed(0)+" zł";
+   cell.appendChild(value);
+  }
+
+  cell.addEventListener("click",()=>{
+   selectedDay=key;
+   renderCalendar();
+   showDayDetails(key);
+  });
+
+  grid.appendChild(cell);
+ }
+
+ if(selectedDay)showDayDetails(selectedDay);
+}
+
+function showDayDetails(key){
+
+ const courses=history.filter(item=>item.dayKey===key);
+ const total=courses.reduce((sum,item)=>sum+Number(item.afterFuel),0);
+
+ $("selectedDate").textContent=
+  new Date(key+"T12:00:00").toLocaleDateString("pl-PL");
+
+ const container=$("dayDetails");
+ container.innerHTML="";
+
+ const summary=document.createElement("p");
+ summary.textContent=
+  "Łącznie po kosztach: "+money(total)+
+  " · Liczba kursów: "+courses.length;
+ container.appendChild(summary);
+
+ courses.forEach(item=>{
+  const line=document.createElement("div");
+  line.className="history-item";
+  line.textContent=
+   item.platform+" · Cena: "+money(item.gross)+
+   " · "+item.km+" km · "+item.minutes+" min"+
+   " · Po kosztach: "+money(item.afterFuel);
+  container.appendChild(line);
+ });
+
+ if(!courses.length){
+  container.textContent="Brak kursów tego dnia.";
  }
 }
 
 showHistory();
-
+renderCalendar();
 </script>
 </body>
 </html>
