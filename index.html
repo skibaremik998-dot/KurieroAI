@@ -5,43 +5,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101114">
-<title>Kuriero AI 3.2</title>
+<title>Kuriero AI 3.3</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:16px;background:#101114;color:#f5f5f5;
- font-family:Arial,sans-serif
-}
+body{margin:0;padding:16px;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
 main{max-width:540px;margin:auto}
 h1{color:#65e69a;margin-bottom:4px}
 h3{margin-top:5px}
 .sub{color:#aaa;margin-top:0}
 .card{background:#1c1e23;padding:16px;border-radius:15px;margin:14px 0}
 label{display:block;color:#bbb;font-size:13px;margin:12px 0 5px}
-input,select{
- width:100%;padding:12px;border:1px solid #444;
- border-radius:9px;background:#292c33;color:white;font-size:16px
-}
-button{
- width:100%;padding:14px;border:0;border-radius:9px;
- background:#65e69a;color:#101114;font-weight:bold;
- font-size:16px;margin-top:15px;cursor:pointer
-}
+input,select{width:100%;padding:12px;border:1px solid #444;border-radius:9px;background:#292c33;color:white;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#65e69a;color:#101114;font-weight:bold;font-size:16px;margin-top:15px;cursor:pointer}
 .secondary{background:#393c43;color:white}
-.line{
- display:flex;justify-content:space-between;gap:12px;
- margin:11px 0;font-size:14px
-}
+.line{display:flex;justify-content:space-between;gap:12px;margin:11px 0;font-size:14px}
 .line span:last-child{text-align:right;font-weight:bold}
-.price-box{
- background:#263a30;padding:17px;border-radius:12px;margin:12px 0
-}
-.price-label{font-size:13px;color:#b9d8c6}
-.price{
- font-size:36px;font-weight:bold;color:#65e69a;
- margin-top:5px;overflow-wrap:anywhere
-}
+.price-box{background:#263a30;padding:17px;border-radius:12px;margin:12px 0}
+.price-label{font-size:13px;color:#b9d8c6;line-height:1.5}
+.price{font-size:36px;font-weight:bold;color:#65e69a;margin-top:7px;overflow-wrap:anywhere}
+.price-details{margin-top:14px;padding-top:10px;border-top:1px solid #52715e}
+.price-details .line{font-size:15px;color:#d5e5da}
+.price-details .line span:last-child{color:#65e69a}
 .result{font-size:27px;font-weight:bold;margin:8px 0}
 .small{font-size:12px;color:#aaa;line-height:1.5}
 .good{color:#65e69a}
@@ -50,38 +35,21 @@ button{
 .check{display:flex;align-items:center;gap:9px;margin-top:13px}
 .check input{width:auto}
 .check label{margin:0}
-.scorebar{
- height:12px;background:#393c43;border-radius:20px;
- overflow:hidden;margin:12px 0
-}
+.scorebar{height:12px;background:#393c43;border-radius:20px;overflow:hidden;margin:12px 0}
 .scorefill{height:100%;width:0%;background:#65e69a;transition:width .3s}
 hr{border:0;border-top:1px solid #393c43;margin:14px 0}
-.history-item{
- border-top:1px solid #393c43;padding:12px 0;
- font-size:13px;line-height:1.6
-}
-.calendar-head{
- display:flex;align-items:center;justify-content:space-between;gap:8px
-}
+.history-item{border-top:1px solid #393c43;padding:12px 0;font-size:13px;line-height:1.6}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calendar-head button{width:auto;margin:0;padding:9px 14px}
-.calendar-grid{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:5px;margin-top:12px
-}
-.calendar-cell{
- background:#292c33;border-radius:8px;min-height:62px;
- padding:6px 2px;text-align:center;font-size:12px;
- cursor:pointer;overflow:hidden
-}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.calendar-cell{background:#292c33;border-radius:8px;min-height:62px;padding:6px 2px;text-align:center;font-size:12px;cursor:pointer;overflow:hidden}
 .calendar-cell b{display:block;margin-bottom:5px}
 .calendar-cell small{font-size:10px;color:#65e69a}
 .calendar-cell.empty{background:transparent;cursor:default}
 .calendar-cell.best{border:2px solid #65e69a}
 .calendar-cell.worst{border:2px solid #ff7373}
 .calendar-cell.selected{background:#46564b}
-.calendar-summary{
- display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px
-}
+.calendar-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .calendar-stat{background:#292c33;padding:12px;border-radius:9px}
 .calendar-stat small{color:#aaa;display:block;margin-bottom:6px}
 .calendar-stat b{font-size:16px}
@@ -92,7 +60,7 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <main>
 
 <h1>Kuriero AI</h1>
-<p class="sub">Inteligentny asystent kuriera · Wersja 3.2</p>
+<p class="sub">Inteligentny asystent kuriera · Wersja 3.3</p>
 
 <section class="card">
 <h3>Nowy kurs</h3>
@@ -122,7 +90,19 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <div class="price-box">
 <div class="price-label">OSTATECZNA KWOTA PO WSZYSTKICH KOSZTACH</div>
 <div class="price" id="finalPrice">— zł</div>
-<p class="small">Szacowana kwota, która zostaje po składkach, podatku i paliwie.</p>
+
+<div class="price-details">
+<div class="line">
+<span>Zarobek na godzinę</span>
+<span id="finalHourly">— zł/h</span>
+</div>
+<div class="line">
+<span>Zarobek na kilometr</span>
+<span id="finalPerKm">— zł/km</span>
+</div>
+</div>
+
+<p class="small">Kwota po odliczeniu szacowanych składek, podatku i paliwa.</p>
 </div>
 
 <div class="line"><span>Cena oferty</span><span id="offerPrice">—</span></div>
@@ -143,8 +123,6 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <div class="line"><span>Koszt paliwa</span><span id="fuelCost">—</span></div>
 <div class="line"><span>Wypłata po ZUS i PIT</span><span id="netPay">—</span></div>
 <div class="line"><span>Zostaje po wszystkich kosztach</span><span id="afterFuel">—</span></div>
-<div class="line"><span>Zarobek na godzinę</span><span id="hourly">—</span></div>
-<div class="line"><span>Zarobek na kilometr</span><span id="perKm">—</span></div>
 
 <hr>
 
@@ -154,7 +132,7 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <div class="line"><span>Chorobowa</span><span id="sicknessResult">—</span></div>
 <div class="line"><span>Zdrowotna</span><span id="health">—</span></div>
 
-<p class="small">Rozliczenie jest orientacyjne. Rzeczywiste potrącenia zależą od warunków umowy i rozliczenia partnera.</p>
+<p class="small">Kalkulacja jest orientacyjna. Rzeczywiste potrącenia zależą od warunków umowy i rozliczenia partnera.</p>
 </section>
 
 <section class="card">
@@ -175,7 +153,7 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <label>Docelowy zarobek na kilometr (zł)</label>
 <input id="targetKm" type="number" value="3" min="0.1" step="0.1">
 
-<p class="small">Przy celu 40 zł/h i tolerancji 2 zł/h aplikacja uznaje 38 zł/h za osiągnięcie celu.</p>
+<p class="small">Przy celu 40 zł/h i tolerancji 2 zł/h minimalny akceptowany cel wynosi 38 zł/h.</p>
 </section>
 
 <section class="card">
@@ -226,7 +204,7 @@ hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 <button class="secondary" onclick="clearHistory()">WYCZYŚĆ HISTORIĘ</button>
 </section>
 
-<p class="small" style="text-align:center">Kuriero AI 3.2</p>
+<p class="small" style="text-align:center">Kuriero AI 3.3</p>
 </main>
 
 <script>
@@ -295,7 +273,6 @@ function calculate(){
  // Tolerancja celu godzinowego
  const minimumTarget=Math.max(0,target-tolerance);
 
- // Ocena godzinowa: pełne punkty po osiągnięciu celu z tolerancją
  let hourlyPoints;
 
  if(hourly>=minimumTarget){
@@ -306,13 +283,11 @@ function calculate(){
   hourlyPoints=hourly>=0?50:0;
  }
 
- // Pozostałe elementy oceny
  const kmPoints=Math.min(25,Math.max(0,perKm/targetKm*25));
  const timePoints=Math.min(25,Math.max(0,(60-minutes)/45*25));
 
  let score=Math.round(hourlyPoints+kmPoints+timePoints);
 
- // Ograniczenia przy bardzo słabym zarobku godzinowym
  if(afterFuel<0){
   score=0;
  }else if(hourly<minimumTarget*0.75){
@@ -321,13 +296,12 @@ function calculate(){
   score=Math.min(score,69);
  }
 
- // Jedna wspólna klasyfikacja
  let label,color,reason;
 
  if(score>=85){
   label="ŚWIETNY KURS";
   color="good";
-  reason="Bardzo dobra opłacalność. Zarobek, dystans i czas wypadają korzystnie.";
+  reason="Bardzo dobra opłacalność względem czasu, dystansu i zarobku.";
  }else if(score>=70){
   label="DOBRY KURS";
   color="good";
@@ -342,12 +316,16 @@ function calculate(){
   reason="Zarobek jest zbyt niski względem czasu lub kosztów.";
  }
 
- // Status zawsze zgodny z oceną
+ // Status i ocena są zawsze zgodne
  const status=label;
  const statusColor=color;
 
- // Wyświetlanie
+ // Główne zielone okienko
  $("finalPrice").textContent=money(afterFuel);
+ $("finalHourly").textContent=money(hourly)+"/h";
+ $("finalPerKm").textContent=money(perKm)+"/km";
+
+ // Pozostałe wyniki
  $("offerPrice").textContent=money(gross);
 
  $("score").textContent=score+"/100";
@@ -367,8 +345,6 @@ function calculate(){
  $("pit").textContent=money(pit);
  $("fuelCost").textContent=money(fuel);
  $("afterFuel").textContent=money(afterFuel);
- $("hourly").textContent=money(hourly);
- $("perKm").textContent=money(perKm);
 
  $("pension").textContent=money(pension);
  $("disability").textContent=money(disability);
