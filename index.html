@@ -1,36 +1,74 @@
 
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
 <title>Kuriero AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
+body{
+ margin:0;padding:16px;background:#101114;color:#f5f5f5;
+ font-family:Arial,sans-serif
+}
 main{max-width:520px;margin:auto}
-h1{color:#65e69a;margin-bottom:5px}
+h1{color:#65e69a;margin-bottom:4px}
+h2,h3{margin-top:0}
 .sub{color:#aaa;margin-top:0}
-.card{background:#1c1e23;padding:16px;border-radius:14px;margin:15px 0}
-label{display:block;color:#bbb;font-size:13px;margin:12px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #444;border-radius:9px;background:#292c33;color:white;font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:9px;background:#65e69a;color:#101114;font-weight:bold;font-size:16px;margin-top:15px}
-.result{font-size:25px;font-weight:bold;margin:8px 0;color:#65e69a}
-.small{font-size:12px;color:#aaa;line-height:1.5}
-.line{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:14px}
+.card{
+ background:#1c1e23;padding:16px;border-radius:15px;margin:14px 0
+}
+label{
+ display:block;color:#bbb;font-size:13px;margin:12px 0 5px
+}
+input,select{
+ width:100%;padding:12px;border:1px solid #444;
+ border-radius:9px;background:#292c33;color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;border:0;border-radius:9px;
+ background:#65e69a;color:#101114;font-weight:bold;
+ font-size:16px;margin-top:15px;cursor:pointer
+}
+button.secondary{background:#393c43;color:white}
+.result{font-size:30px;font-weight:bold;color:#65e69a;margin:8px 0}
+.line{
+ display:flex;justify-content:space-between;gap:12px;
+ margin:10px 0;font-size:14px
+}
 .line span:last-child{text-align:right;font-weight:bold}
-.good{color:#65e69a}.mid{color:#ffd166}.bad{color:#ff7373}
-hr{border:0;border-top:1px solid #393c43;margin:13px 0}
+.small{font-size:12px;color:#aaa;line-height:1.5}
+.good{color:#65e69a}
+.mid{color:#ffd166}
+.bad{color:#ff7373}
+hr{border:0;border-top:1px solid #393c43;margin:14px 0}
 .check{display:flex;align-items:center;gap:9px;margin-top:13px}
 .check input{width:auto}
 .check label{margin:0}
-.history-item{border-top:1px solid #393c43;padding:10px 0;font-size:13px}
+.scorebar{
+ height:12px;background:#393c43;border-radius:20px;
+ overflow:hidden;margin:12px 0
+}
+.scorefill{height:100%;width:0%;background:#65e69a;transition:width .3s}
+.history-item{
+ border-top:1px solid #393c43;padding:12px 0;font-size:13px
+}
+.pill{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#30343b;font-size:12px
+}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>Kuriero AI</h1>
-<p class="sub">Analiza opłacalności kursów dostawczych</p>
+<p class="sub">Twój inteligentny asystent kuriera</p>
 
 <section class="card">
 <h3>Nowy kurs</h3>
@@ -50,156 +88,371 @@ hr{border:0;border-top:1px solid #393c43;margin:13px 0}
 <label>Czas kursu (minuty)</label>
 <input id="minutes" type="number" min="1" step="1" placeholder="np. 25">
 
-<button onclick="calculate()">Oblicz opłacalność</button>
-<p class="small">Wpisz kwotę brutto przypisaną do Twojego rozliczenia z partnerem, a nie wartość zamówienia klienta. Jeśli aplikacja pokazuje kwotę już po potrąceniach, wynik podatkowy może być inny.</p>
+<button onclick="calculate()">ANALIZUJ KURS</button>
+
+<p class="small">
+Wpisz kwotę brutto przypisaną do Twojego rozliczenia z partnerem,
+nie wartość koszyka klienta. Jeśli aplikacja pokazuje kwotę już po
+potrąceniach, wynik podatkowy może być inny.
+</p>
 </section>
 
 <section class="card">
-<h3>Wynik</h3>
+<h3>Ocena opłacalności</h3>
+
 <div id="status">Wprowadź dane kursu.</div>
-<div class="result" id="net">— zł</div>
-<div class="line"><span>Szacowana wypłata po ZUS i PIT</span><span id="netPay">—</span></div>
-<div class="line"><span>Koszt paliwa</span><span id="fuelCost">—</span></div>
-<div class="line"><span>Zostaje po paliwie</span><span id="afterFuel">—</span></div>
-<div class="line"><span>Zarobek na godzinę po paliwie</span><span id="hourly">—</span></div>
+
+<div class="result" id="score">—/100</div>
+<div class="scorebar">
+<div class="scorefill" id="scoreFill"></div>
+</div>
+
+<b id="scoreLabel">Czekam na dane kursu</b>
+<p class="small" id="scoreReason"></p>
+
 <hr>
-<div class="line"><span>Składka emerytalna</span><span id="pension">—</span></div>
-<div class="line"><span>Składka rentowa</span><span id="disability">—</span></div>
-<div class="line"><span>Składka chorobowa</span><span id="sicknessResult">—</span></div>
-<div class="line"><span>Składka zdrowotna</span><span id="health">—</span></div>
-<div class="line"><span>Szacowany PIT</span><span id="pit">—</span></div>
-<p class="small">To szacunek, a nie oficjalne wyliczenie płatnika. Rzeczywista wypłata zależy m.in. od rodzaju umowy, innych tytułów do ubezpieczeń i rozliczenia partnera.</p>
+
+<div class="line">
+<span>Wypłata po ZUS i PIT</span>
+<span id="netPay">—</span>
+</div>
+
+<div class="line">
+<span>Koszt paliwa</span>
+<span id="fuelCost">—</span>
+</div>
+
+<div class="line">
+<span>Zostaje po paliwie</span>
+<span id="afterFuel">—</span>
+</div>
+
+<div class="line">
+<span>Zarobek na godzinę</span>
+<span id="hourly">—</span>
+</div>
+
+<div class="line">
+<span>Zarobek na kilometr</span>
+<span id="perKm">—</span>
+</div>
+
+<hr>
+
+<h3>Rozliczenie</h3>
+
+<div class="line">
+<span>Składka emerytalna</span>
+<span id="pension">—</span>
+</div>
+
+<div class="line">
+<span>Składka rentowa</span>
+<span id="disability">—</span>
+</div>
+
+<div class="line">
+<span>Składka chorobowa</span>
+<span id="sicknessResult">—</span>
+</div>
+
+<div class="line">
+<span>Składka zdrowotna</span>
+<span id="health">—</span>
+</div>
+
+<div class="line">
+<span>Szacowany PIT</span>
+<span id="pit">—</span>
+</div>
+
+<p class="small">
+Wyniki są szacunkowe. Rzeczywiste potrącenia zależą od Twojej umowy,
+innych tytułów do ubezpieczeń i rozliczenia partnera.
+</p>
 </section>
 
 <section class="card">
-<h3>Ustawienia rozliczenia</h3>
+<h3>Ustawienia samochodu</h3>
 
-<label>Spalanie auta (l/100 km)</label>
-<input id="consumption" type="number" value="8" step="0.1">
+<label>Spalanie (l/100 km)</label>
+<input id="consumption" type="number" value="8" min="0" step="0.1">
 
 <label>Cena benzyny (zł/l)</label>
-<input id="fuelPrice" type="number" value="6.50" step="0.01">
+<input id="fuelPrice" type="number" value="6.50" min="0" step="0.01">
 
 <label>Docelowy zarobek na godzinę (zł)</label>
-<input id="target" type="number" value="40" step="1">
+<input id="target" type="number" value="40" min="1" step="1">
+
+<label>Docelowy zarobek po paliwie na kilometr (zł)</label>
+<input id="targetKm" type="number" value="3" min="0.1" step="0.1">
+</section>
+
+<section class="card">
+<h3>Ustawienia podatkowe</h3>
+
+<div class="check">
+<input id="youngRelief" type="checkbox" checked>
+<label for="youngRelief">Korzystam z ulgi dla młodych</label>
+</div>
+
+<label>Przychód objęty ulgą uzyskany wcześniej w tym roku (zł)</label>
+<input id="yearIncome" type="number" value="0" min="0" step="0.01">
 
 <div class="check">
 <input id="sick" type="checkbox">
-<label for="sick">Dobrowolna składka chorobowa (2,45%)</label>
+<label for="sick">Opłacam dobrowolną składkę chorobową</label>
 </div>
 
-<label>Przychód objęty ulgą dla młodych uzyskany wcześniej w tym roku (zł)</label>
-<input id="yearIncome" type="number" value="0" min="0" step="0.01">
-
-<p class="small">Wpisz tu wcześniejszy przychód objęty ulgą w bieżącym roku. Limit ulgi dla młodych wynosi 85 528 zł rocznie. Kalkulator zakłada, że spełniasz warunki ulgi dla tej umowy.</p>
+<p class="small">
+Ulga dla młodych dotyczy kwalifikujących się przychodów i ma limit
+85 528 zł rocznie. Nie zwalnia ze składek ZUS.
+</p>
 </section>
 
 <section class="card">
 <h3>Historia kursów</h3>
 <div id="history">Brak zapisanych kursów.</div>
-<button onclick="clearHistory()" style="background:#393c43;color:white">Wyczyść historię</button>
+<button class="secondary" onclick="clearHistory()">WYCZYŚĆ HISTORIĘ</button>
 </section>
+
+<p class="small" style="text-align:center">
+Kuriero AI · Wersja 2.0
+</p>
+
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
-const money = n => Number(n).toFixed(2).replace(".",",") + " zł";
-let history = JSON.parse(localStorage.getItem("kurieroHistory") || "[]");
+
+const money = n =>
+ Number(n).toFixed(2).replace(".",",") + " zł";
+
+let history = [];
+
+try{
+ history = JSON.parse(localStorage.getItem("kurieroHistory") || "[]");
+ if(!Array.isArray(history)) history=[];
+}catch(e){
+ history=[];
+}
 
 function calculate(){
-  const gross = Number($("pay").value);
-  const km = Number($("km").value);
-  const minutes = Number($("minutes").value);
-  const consumption = Number($("consumption").value);
-  const fuelPrice = Number($("fuelPrice").value);
-  const target = Number($("target").value);
-  const sick = $("sick").checked;
-  const previousIncome = Number($("yearIncome").value);
 
-  if(!Number.isFinite(gross) || gross<=0 || km<0 || minutes<=0 ||
-     consumption<0 || fuelPrice<0 || target<=0 || previousIncome<0){
-    alert("Sprawdź wpisane wartości.");
-    return;
-  }
+ const gross = Number($("pay").value);
+ const km = Number($("km").value);
+ const minutes = Number($("minutes").value);
 
-  // Składki finansowane przez zleceniobiorcę
-  const pension = gross * 0.0976;
-  const disability = gross * 0.015;
-  const sickness = sick ? gross * 0.0245 : 0;
-  const social = pension + disability + sickness;
+ const consumption = Number($("consumption").value);
+ const fuelPrice = Number($("fuelPrice").value);
+ const target = Number($("target").value);
+ const targetKm = Number($("targetKm").value);
 
-  // Składka zdrowotna: 9% po odjęciu składek społecznych
-  const healthBase = Math.max(0, gross-social);
-  const health = healthBase * 0.09;
+ const sick = $("sick").checked;
+ const youngRelief = $("youngRelief").checked;
+ const previousIncome = Number($("yearIncome").value);
 
-  // Ulga dla młodych: limit 85 528 zł rocznie
-  const annualLimit = 85528;
-  const remainingRelief = Math.max(0, annualLimit-previousIncome);
-  const taxableGross = Math.max(0, gross-remainingRelief);
+ if(
+  !Number.isFinite(gross) || gross<=0 ||
+  !Number.isFinite(km) || km<0 ||
+  !Number.isFinite(minutes) || minutes<=0 ||
+  !Number.isFinite(consumption) || consumption<0 ||
+  !Number.isFinite(fuelPrice) || fuelPrice<0 ||
+  !Number.isFinite(target) || target<=0 ||
+  !Number.isFinite(targetKm) || targetKm<=0 ||
+  !Number.isFinite(previousIncome) || previousIncome<0
+ ){
+  alert("Sprawdź poprawność wpisanych danych.");
+  return;
+ }
 
-  // Szacunkowa część składek przypadająca na przychód ponad limit
-  const taxableShare = gross>0 ? taxableGross/gross : 0;
-  const taxableSocial = social*taxableShare;
-  const taxBase = Math.max(0, taxableGross-taxableSocial)*0.80;
+ // SKŁADKI ZUS
+ const pension = gross*0.0976;
+ const disability = gross*0.015;
+ const sickness = sick ? gross*0.0245 : 0;
 
-  // Uproszczony PIT 12%, bez uwzględniania kwoty zmniejszającej podatek
-  const pit = taxBase*0.12;
+ const social = pension+disability+sickness;
 
-  const netPay = gross-social-health-pit;
-  const fuel = km*consumption/100*fuelPrice;
-  const afterFuel = netPay-fuel;
-  const hours = minutes/60;
-  const hourly = afterFuel/hours;
+ // SKŁADKA ZDROWOTNA
+ const healthBase = Math.max(0,gross-social);
+ const health = healthBase*0.09;
 
-  $("pension").textContent=money(pension);
-  $("disability").textContent=money(disability);
-  $("sicknessResult").textContent=money(sickness);
-  $("health").textContent=money(health);
-  $("pit").textContent=money(pit);
-  $("netPay").textContent=money(netPay);
-  $("fuelCost").textContent=money(fuel);
-  $("afterFuel").textContent=money(afterFuel);
-  $("hourly").textContent=money(hourly);
-  $("net").textContent=money(afterFuel);
+ // ULGА DLA MŁODYCH
+ const annualLimit = 85528;
 
-  let status, cls;
-  if(hourly>=target){status="OPŁACA SIĘ";cls="good";}
-  else if(hourly>=target*0.75){status="NA GRANICY";cls="mid";}
-  else{status="NIE OPŁACA SIĘ";cls="bad";}
+ let taxableGross = gross;
 
-  $("status").innerHTML='<div class="'+cls+'"><b>'+status+'</b></div>';
+ if(youngRelief){
+  const remainingLimit = Math.max(0,annualLimit-previousIncome);
+  taxableGross = Math.max(0,gross-remainingLimit);
+ }
 
-  const item={
-    platform:$("platform").value,
-    gross,km,minutes,netPay, fuel,afterFuel,hourly,status
-  };
-  history.unshift(item);
-  history=history.slice(0,30);
-  localStorage.setItem("kurieroHistory",JSON.stringify(history));
-  showHistory();
+ // Uproszczony PIT dla części przychodu nieobjętej ulgą.
+ // Zakładane 20% kosztów uzyskania przychodu.
+ const taxableShare = gross>0 ? taxableGross/gross : 0;
+ const taxableSocial = social*taxableShare;
+ const taxBase = Math.max(0,taxableGross-taxableSocial)*0.80;
+ const pit = taxBase*0.12;
+
+ // WYPŁATA
+ const netPay = gross-social-health-pit;
+
+ // PALIWO
+ const fuel = km*consumption/100*fuelPrice;
+ const afterFuel = netPay-fuel;
+
+ const hours = minutes/60;
+ const hourly = afterFuel/hours;
+ const perKm = km>0 ? afterFuel/km : 0;
+
+ // OCENA 0–100
+ const hourlyPoints =
+  Math.min(50,Math.max(0,hourly/target*50));
+
+ const kmPoints =
+  Math.min(25,Math.max(0,perKm/targetKm*25));
+
+ // Dodatkowe punkty za krótszy czas realizacji
+ const timePoints =
+  Math.min(25,Math.max(0,(60-minutes)/45*25));
+
+ const score = Math.round(
+  hourlyPoints+kmPoints+timePoints
+ );
+
+ let scoreLabel="";
+ let scoreColor="";
+ let scoreReason="";
+
+ if(score>=85){
+  scoreLabel="ŚWIETNY KURS";
+  scoreColor="good";
+  scoreReason="Bardzo dobra opłacalność względem czasu i dystansu.";
+ }else if(score>=70){
+  scoreLabel="DOBRY KURS";
+  scoreColor="good";
+  scoreReason="Kurs wygląda korzystnie.";
+ }else if(score>=50){
+  scoreLabel="ŚREDNI KURS";
+  scoreColor="mid";
+  scoreReason="Sprawdź czas oczekiwania i miejsce zakończenia dostawy.";
+ }else{
+  scoreLabel="SŁABY KURS";
+  scoreColor="bad";
+  scoreReason="Niski zarobek względem czasu lub dystansu.";
+ }
+
+ if(afterFuel<0){
+  scoreLabel="NIEOPŁACALNY KURS";
+  scoreColor="bad";
+  scoreReason="Koszty przewyższają szacowaną wypłatę po potrąceniach.";
+ }
+
+ // STATUS
+ let status="";
+ let statusColor="";
+
+ if(hourly>=target){
+  status="OPŁACA SIĘ";
+  statusColor="good";
+ }else if(hourly>=target*0.75){
+  status="NA GRANICY";
+  statusColor="mid";
+ }else{
+  status="NIE OPŁACA SIĘ";
+  statusColor="bad";
+ }
+
+ $("status").innerHTML=
+  '<b class="'+statusColor+'">'+status+'</b>';
+
+ $("score").textContent=score+"/100";
+ $("scoreFill").style.width=score+"%";
+ $("scoreLabel").className=scoreColor;
+ $("scoreLabel").textContent=scoreLabel;
+ $("scoreReason").textContent=scoreReason;
+
+ $("netPay").textContent=money(netPay);
+ $("fuelCost").textContent=money(fuel);
+ $("afterFuel").textContent=money(afterFuel);
+ $("hourly").textContent=money(hourly);
+ $("perKm").textContent=money(perKm);
+
+ $("pension").textContent=money(pension);
+ $("disability").textContent=money(disability);
+ $("sicknessResult").textContent=money(sickness);
+ $("health").textContent=money(health);
+ $("pit").textContent=money(pit);
+
+ // HISTORIA
+ const item={
+  platform:$("platform").value,
+  gross:gross,
+  km:km,
+  minutes:minutes,
+  netPay:netPay,
+  fuel:fuel,
+  afterFuel:afterFuel,
+  hourly:hourly,
+  score:score,
+  status:status,
+  date:new Date().toLocaleString("pl-PL")
+ };
+
+ history.unshift(item);
+ history=history.slice(0,50);
+
+ localStorage.setItem(
+  "kurieroHistory",
+  JSON.stringify(history)
+ );
+
+ showHistory();
 }
 
 function showHistory(){
-  if(!history.length){
-    $("history").textContent="Brak zapisanych kursów.";
-    return;
-  }
-  $("history").innerHTML=history.map(x=>
-    '<div class="history-item"><b>'+x.platform+'</b> · '+x.km+
-    ' km · '+x.minutes+' min<br>Po paliwie: <b>'+money(x.afterFuel)+
-    '</b> · '+money(x.hourly)+'/h<br>'+x.status+'</div>'
-  ).join("");
+
+ const container=$("history");
+ container.innerHTML="";
+
+ if(!history.length){
+  container.textContent="Brak zapisanych kursów.";
+  return;
+ }
+
+ history.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="history-item";
+
+  const title=document.createElement("b");
+  title.textContent=item.platform+" · "+item.date;
+
+  const details=document.createElement("div");
+  details.textContent=
+   item.km+" km · "+item.minutes+" min · Ocena "+item.score+"/100";
+
+  const result=document.createElement("div");
+  result.textContent=
+   "Po paliwie: "+money(item.afterFuel)+
+   " · "+money(item.hourly)+"/h";
+
+  div.append(title,details,result);
+  container.appendChild(div);
+ });
 }
 
 function clearHistory(){
-  if(confirm("Usunąć całą historię kursów?")){
-    history=[];
-    localStorage.removeItem("kurieroHistory");
-    showHistory();
-  }
+
+ if(confirm("Czy na pewno usunąć całą historię?")){
+  history=[];
+  localStorage.removeItem("kurieroHistory");
+  showHistory();
+ }
 }
 
 showHistory();
+
 </script>
 </body>
 </html>
